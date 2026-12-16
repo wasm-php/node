@@ -9,6 +9,27 @@ try{
 	file_put_contents($dir.'/data.json','{"answer":42}');
 	file_put_contents($dir.'/math.js',"exports.add=function(a,b){return a+b;};\nmodule.exports.double=function(value){return value*2;};\n");
 	file_put_contents($dir.'/lib.js',"exports.value=21;\n");
+	file_put_contents($dir.'/esm.json','{"value":5}');
+	file_put_contents($dir.'/cjs.cjs',"exports.fromCjs=7;\nexports.answer=3;\n");
+	file_put_contents($dir.'/math.mjs',"export const answer=42;\nexport default function double(value){return value*2;}\n");
+	file_put_contents($dir.'/app.mjs',<<<'JS'
+import double,{answer} from './math.mjs';
+import data from './esm.json';
+import cjs,{fromCjs} from './cjs.cjs';
+import * as fs from 'fs';
+import path from 'path';
+export const total=double(answer)+data.value+fromCjs+cjs.answer;
+export const named=fs.existsSync('/etc/hosts');
+export const basename=path.basename('/a/b.txt');
+export const top=await Promise.resolve(9);
+JS);
+	file_put_contents($dir.'/dynamic.mjs',"const module=await import('./math.mjs');\nexport default module.answer;\n");
+	file_put_contents($dir.'/exit.mjs',"process.exit(7);\nexport default 1;\n");
+	$pkg=$dir.'/pkg';
+	mkdir($pkg,0700);
+	file_put_contents($pkg.'/package.json','{"type":"module"}');
+	file_put_contents($pkg.'/dep.js',"export const value=11;\n");
+	file_put_contents($pkg.'/entry.js',"import {value} from './dep.js';\nexport default value+1;\n");
 	file_put_contents($dir.'/app.js',<<<'JS'
 const fs=require('fs');
 const path=require('path');
@@ -78,6 +99,19 @@ JS);
 			if($actual!==$expected){
 				throw new RuntimeException('Eval mismatch: '.var_export($actual,true));
 			}
+		}
+		$esm=$node->run($dir.'/app.mjs');
+		if(($esm['total']??null)!==99||($esm['named']??null)!==true||($esm['basename']??null)!=='b.txt'||($esm['top']??null)!==9){
+			throw new RuntimeException('ESM mismatch: '.var_export($esm,true));
+		}
+		if($node->run($dir.'/dynamic.mjs')!==['default'=>42]){
+			throw new RuntimeException('Dynamic import');
+		}
+		if($node->run($pkg.'/entry.js')!==['default'=>12]){
+			throw new RuntimeException('Package module');
+		}
+		if($node->run($dir.'/exit.mjs')!==null||$node->exit_code()!==7){
+			throw new RuntimeException('Module exit');
 		}
 		if($node->eval('process.exit(7)')!==null||$node->exit_code()!==7){
 			throw new RuntimeException('Process exit');

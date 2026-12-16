@@ -122,6 +122,37 @@ const value = require('some-package');
 
 Module files receive `exports`, `require`, `module`, `__filename`, and `__dirname`.
 
+## ES modules
+
+ES modules follow modern Node.js file rules:
+
+- `.mjs` files are always ES modules.
+- `.cjs` files are always CommonJS.
+- `.js` files are ES modules when the nearest `package.json` has `"type": "module"`, otherwise CommonJS.
+
+```js
+import double, { answer } from './math.mjs';
+import data from './data.json';
+import cjs, { fromCjs } from './cjs.cjs';
+import * as fs from 'fs';
+
+export default double(answer);
+export const top = await Promise.resolve(9);
+```
+
+Supported features:
+
+- static `import` and `export`
+- dynamic `import()`
+- top-level `await`
+- default and named imports
+- relative imports, `node_modules` packages, and `package.json` `exports` / `module` / `main`
+- importing CommonJS default exports and static `exports.name` properties
+- importing JSON files as default exports
+- importing core modules with default and named exports
+
+`Node::run()` returns an ES module namespace as an associative array. `import.meta.url` is not populated by the bundled QuickJS module loader.
+
 ## Core modules
 
 ### `fs`

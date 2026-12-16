@@ -1930,6 +1930,17 @@
 	globalThis.setImmediate=timers.setImmediate;
 	globalThis.clearImmediate=timers.clearImmediate;
 	globalThis.require=makeRequire(process.cwd());
+	globalThis.__wasmNodeCoreModules=coreModules;
+	globalThis.__wasmNodeImportCommonJS=function(filename){
+		return loadModule(path.resolve(String(filename)),false).exports;
+	};
+	globalThis.__wasmNodePrepareRun=function(entry,args){
+		const filename=path.resolve(process.cwd(),String(entry));
+		process.argv=[config.execPath||'wasm-node',filename].concat(Array.isArray(args)?args.map(String):[]);
+		process.exitCode=undefined;
+		mainModule=null;
+		return null;
+	};
 	globalThis.__wasmNodeRun=__wasmNodeRun;
 	globalThis.__wasmNodeEval=__wasmNodeEval;
 })();
