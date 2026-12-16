@@ -1,0 +1,28 @@
+{
+  "name": "wasm-php/node",
+  "description": "Node-compatible JavaScript runtime powered by Wasm PHP and QuickJS",
+  "type": "library",
+  "license": "GPL-3.0-or-later",
+  "require": {
+    "php": ">=8.4",
+    "php-64bit": "*",
+    "wasm-php/quickjs": "^0.1"
+  },
+  "bin": [
+    "bin/wasm-node"
+  ],
+  "autoload": {
+    "psr-4": {
+      "NodeJS\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "@php tests/smoke.php"
+  },
+  "keywords": [
+    "node",
+    "nodejs",
+    "javascript",
+    "webassembly"
+  ]
+}

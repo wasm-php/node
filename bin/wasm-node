@@ -1,0 +1,31 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+$autoload=$GLOBALS['_composer_autoload_path']??null;
+if($autoload===null||!is_file($autoload)){
+	foreach([__DIR__.'/../vendor/autoload.php',__DIR__.'/../../../autoload.php']as$file){
+		if(is_file($file)){
+			$autoload=$file;
+			break;
+		}
+	}
+}
+if($autoload===null||!is_file($autoload)){
+	fwrite(STDERR,"Run composer install before running wasm-node\n");
+	exit(1);
+}
+require $autoload;
+if($argc<2){
+	fwrite(STDERR,"Usage: wasm-node FILE [ARGS...]\n");
+	exit(1);
+}
+try{
+	$node=NodeJS\Node::create();
+	$node->run($argv[1],array_slice($argv,2));
+	$status=$node->exit_code();
+	$node->close();
+	exit($status);
+}catch(Throwable$e){
+	fwrite(STDERR,$e->getMessage().PHP_EOL);
+	exit(1);
+}
